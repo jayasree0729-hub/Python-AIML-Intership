@@ -1,0 +1,6 @@
+{
+    "accuracy": 0.9632,
+    "spam_precision": 1.0,
+    "spam_recall": 0.7248,
+    "spam_f1_score": 0.8405
+}
