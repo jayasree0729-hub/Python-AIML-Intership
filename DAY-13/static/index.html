@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAY 13 - AI Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 25px;
+        }
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #0002;
+        }
+        h1 { text-align: center; color: #2456a6; }
+        #chat {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .message {
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .user { background: #dcecff; text-align: right; }
+        .assistant { background: #e8f5e9; }
+        .controls { display: flex; gap: 8px; }
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #aaa;
+            border-radius: 6px;
+        }
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #2456a6;
+            color: white;
+            cursor: pointer;
+        }
+        button:disabled { opacity: .5; cursor: wait; }
+        #status { color: #666; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Chatbot</h1>
+        <p id="status">DAY 13 - Generative AI & LLM APIs</p>
+        <div id="chat">
+            <div class="message assistant">Hello! I am your AI chatbot. Ask me anything!</div>
+        </div>
+        <form id="chatForm" class="controls">
+            <input id="messageInput" placeholder="Type your message..." required>
+            <button id="sendButton" type="submit">Send</button>
+        </form>
+    </div>
+    <script src="/static/app.js"></script>
+</body>
+</html>
