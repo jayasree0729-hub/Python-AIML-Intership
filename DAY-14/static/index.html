@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAY 14 - RAG Chatbot</title>
+<style>
+body{font-family:Arial;background:#f1f5f9;margin:0;padding:30px}
+main{max-width:750px;margin:auto;background:white;padding:25px;border-radius:14px}
+h1{color:#243b64}#answer{white-space:pre-wrap;background:#f8fafc;padding:18px;border-radius:9px;min-height:100px}
+input{width:75%;padding:13px;border:1px solid #aaa;border-radius:7px}
+button{padding:13px;background:#2457a7;color:white;border:0;border-radius:7px;cursor:pointer}
+small{color:#555}
+</style>
+</head>
+<body><main>
+<h1>Document Q&A Chatbot</h1>
+<p>Ask questions from the college documents.</p>
+<input id="question" placeholder="Type your question...">
+<button onclick="ask()">Ask</button>
+<h3>Answer</h3><div id="answer">Hello! Ask me anything about the documents.</div>
+<h3>Source Documents</h3><p id="sources">No sources yet.</p>
+<small>Powered by RAG and Gemini AI</small>
+</main><script src="/static/app.js"></script></body>
+</html>
