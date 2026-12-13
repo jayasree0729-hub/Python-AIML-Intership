@@ -1,0 +1,9 @@
+﻿fastapi
+uvicorn
+python-dotenv
+scikit-learn
+pandas
+numpy
+google-genai
+pytest
+httpx

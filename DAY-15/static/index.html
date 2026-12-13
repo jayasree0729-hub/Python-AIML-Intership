@@ -1,0 +1,140 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student AI Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#eef2ff,#e0e7ff);margin:0;padding:35px 15px;color:#1e293b}
+main{max-width:850px;margin:auto}
+header{text-align:center;margin-bottom:25px}
+header h1{color:#312e81;margin-bottom:8px;font-size:32px}
+header p{color:#64748b}
+.card{background:white;padding:25px;margin:18px 0;border-radius:16px;box-shadow:0 5px 20px rgba(30,41,59,.07)}
+h2{color:#3730a3;margin-top:0}
+#messages{padding:15px;background:#f8fafc;min-height:150px;max-height:380px;overflow-y:auto;border-radius:12px}
+.message{padding:13px 15px;margin:10px 0;border-radius:12px;line-height:1.6;overflow-wrap:anywhere}
+.user{background:#e0e7ff;margin-left:35px}
+.answer{background:#dcfce7;margin-right:15px}
+input{padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;margin:6px 3px;max-width:100%}
+#question{width:72%}
+button{padding:13px 20px;border:0;border-radius:9px;background:#4338ca;color:white;font-weight:bold;cursor:pointer;margin:6px}
+button:hover{background:#312e81}
+#status{color:#64748b;font-size:13px}
+.result{font-size:20px;font-weight:bold;color:#047857}
+.history-item{background:#f1f5f9;padding:12px;margin:8px 0;border-radius:9px;line-height:1.5;overflow-wrap:anywhere}
+.source{font-size:12px;color:#64748b;margin-top:10px}
+@media(max-width:600px){body{padding:15px 8px}.card{padding:17px}#question{width:100%}header h1{font-size:25px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Student AI Assistant</h1>
+<p>Your smart academic companion powered by AI and Machine Learning</p>
+</header>
+
+<section class="card">
+<h2>AI Chatbot</h2>
+<p>Ask questions about exams, study plans and college information.</p>
+<div id="messages"></div>
+<input id="question" placeholder="Ask your question..." onkeydown="if(event.key==='Enter')chat()">
+<button onclick="chat()">Send</button>
+<p id="status"></p>
+</section>
+
+<section class="card">
+<h2>Student Marks Prediction</h2>
+<p>Enter your attendance and internal marks to get a predicted score.</p>
+<input id="attendance" type="number" min="0" max="100" placeholder="Attendance (0-100)">
+<input id="internal" type="number" min="0" max="100" placeholder="Internal marks (0-100)">
+<button onclick="predict()">Predict Marks</button>
+<p id="result" class="result"></p>
+</section>
+
+<section class="card">
+<h2>Chat History</h2>
+<button onclick="history()">Show History</button>
+<div id="history"></div>
+</section>
+</main>
+
+<script>
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,function(c){
+return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+});
+}
+
+function formatAnswer(value){
+let safe=escapeHTML(value);
+safe=safe.replace(/\\\*/g,'').replace(/\*\*/g,'');
+return safe.split('\n').map(line=>{
+line=line.trim();
+if(!line)return '';
+if(line.startsWith('* ')||line.startsWith('- ')){
+return '<li>'+line.slice(2)+'</li>';
+}
+return '<p>'+line+'</p>';
+}).join('').replace(/(<li>.*?<\/li>)+/g,function(group){
+return '<ul>'+group+'</ul>';
+});
+}
+
+async function chat(){
+let input=document.getElementById("question");
+let q=input.value.trim();
+let box=document.getElementById("messages");
+if(!q)return;
+box.innerHTML+='<div class="message user"><b>You:</b> '+escapeHTML(q)+'</div>';
+input.value="";
+document.getElementById("status").innerText="Generating answer...";
+try{
+let r=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q})});
+if(!r.ok)throw new Error("Request failed");
+let d=await r.json();
+box.innerHTML+='<div class="message answer"><b>AI:</b>'+formatAnswer(d.answer)+'</div>';
+document.getElementById("status").innerText="Source: "+(d.source||"Knowledge Base");
+box.scrollTop=box.scrollHeight;
+}catch(e){
+document.getElementById("status").innerText="Error: "+e.message;
+}
+}
+
+async function predict(){
+let a=Number(document.getElementById("attendance").value);
+let m=Number(document.getElementById("internal").value);
+let result=document.getElementById("result");
+if(document.getElementById("attendance").value===""||document.getElementById("internal").value===""||a<0||a>100||m<0||m>100){
+result.innerText="Enter valid values between 0 and 100.";
+return;
+}
+try{
+let r=await fetch("/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({attendance:a,internal_mark:m})});
+if(!r.ok)throw new Error("Prediction failed");
+let d=await r.json();
+result.innerText="Predicted marks: "+d.predicted_marks;
+}catch(e){result.innerText=e.message;}
+}
+
+async function history(){
+let box=document.getElementById("history");
+box.innerText="Loading history...";
+try{
+let r=await fetch("/history");
+if(!r.ok)throw new Error("Could not load history");
+let d=await r.json();
+box.innerHTML="";
+if(!d.history||!d.history.length){
+box.innerText="No chat history yet.";
+return;
+}
+d.history.forEach(item=>{
+box.innerHTML+='<div class="history-item"><b>You:</b> '+escapeHTML(item[1])+'<br><b>AI:</b> '+formatAnswer(item[2])+'</div>';
+});
+}catch(e){box.innerText=e.message;}
+}
+</script>
+</body>
+</html>
